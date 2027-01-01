@@ -1,16 +1,7 @@
 name: deploy-dev
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "go.mod"
-      - "go.sum"
-      - "cmd/**"
-      - "internal/**"
-      - "deploy/docker/Dockerfile"
-      - "infra/terraform/**"
-      - ".github/workflows/deploy-dev.yml"
+  workflow_dispatch: null
 
 permissions:
   contents: read

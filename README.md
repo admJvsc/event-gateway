@@ -11,6 +11,10 @@ deploy/docker/           # wieloetapowy Dockerfile
 infra/terraform/         # modules/ oraz envs/dev/
 docs/                    # architecture.md, cost-and-teardown.md
 
+## WAŻNE
+
+pełny deploy-dev wymaga ręcznego bootstrapu OIDC (provider + Trust Policy) oraz backendu S3, a na tym koncie polityka SCP blokuje przejęcie roli przez STS.
+
 ## Architektura (skrót)
 
 ```text
