@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM gcr.io/distroless/static-debian13:nonroot AS builder
+FROM golang:1.27.5-alpine AS builder
 WORKDIR /src
 
 RUN apk add --no-cache ca-certificates tzdata
@@ -16,7 +16,7 @@ ARG TARGETARCH=amd64
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w" -o /out/gateway ./cmd/gateway
 
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/static-debian13:nonroot
 WORKDIR /app
 
 COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
