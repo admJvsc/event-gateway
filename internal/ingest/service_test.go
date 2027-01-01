@@ -29,7 +29,10 @@ func (f *fakeStore) Reserve(_ context.Context, key string, _ time.Duration) (por
 
 func (f *fakeStore) MarkCompleted(_ context.Context, _ string) error { return nil }
 
-func (f *fakeStore) Release(_ context.Context, key string) error {
+func (f *fakeStore) Release(ctx context.Context, key string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	f.released = append(f.released, key)
 	delete(f.seen, key)
 	return nil
