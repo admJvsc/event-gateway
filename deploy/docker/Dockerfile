@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.27.5-alpine AS builder
+FROM gcr.io/distroless/static-debian13:nonroot AS builder
 WORKDIR /src
 
 RUN apk add --no-cache ca-certificates tzdata
