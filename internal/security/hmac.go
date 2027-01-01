@@ -19,10 +19,7 @@ func VerifyHMACSHA256(secret, payload []byte, signatureHeader string) error {
 		return ErrMissingSignature
 	}
 
-	// Obsługa prefiksu "sha256=" (np. X-Hub-Signature-256).
-	if strings.HasPrefix(sig, "sha256=") {
-		sig = strings.TrimPrefix(sig, "sha256=")
-	}
+	sig = strings.TrimPrefix(sig, "sha256=")
 
 	providedMAC, err := hex.DecodeString(sig)
 	if err != nil {
