@@ -78,6 +78,8 @@ jobs:
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
+      - name: Push image to ECR
+        run: docker push ${{ steps.meta.outputs.uri }}
   terraform-apply:
     needs: build-and-push
     runs-on: ubuntu-latest
