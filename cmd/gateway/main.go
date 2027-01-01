@@ -3,10 +3,13 @@ package main
 import (
 	"context"
 	"errors"
+	"expvar"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"runtime"
 	"syscall"
 	"time"
 
@@ -17,6 +20,7 @@ import (
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	addr := getEnv("HTTP_ADDR", ":8080")
+	startTime := time.Now()
 
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID)
@@ -31,6 +35,30 @@ func main() {
 	r.Get("/readyz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ready"))
+	})
+
+	r.Get("/metrics", func(w http.ResponseWriter, _ *http.Request) {
+		var mem runtime.MemStats
+		runtime.ReadMemStats(&mem)
+
+		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+		_, _ = fmt.Fprintf(w, "# HELP gateway_uptime_seconds Seconds since gateway start.\n")
+		_, _ = fmt.Fprintf(w, "# TYPE gateway_uptime_seconds gauge\n")
+		_, _ = fmt.Fprintf(w, "gateway_uptime_seconds %.2f\n", time.Since(startTime).Seconds())
+
+		_, _ = fmt.Fprintf(w, "# HELP gateway_goroutines Number of active goroutines.\n")
+		_, _ = fmt.Fprintf(w, "# TYPE gateway_goroutines gauge\n")
+		_, _ = fmt.Fprintf(w, "gateway_goroutines %d\n", runtime.NumGoroutine())
+
+		_, _ = fmt.Fprintf(w, "# HELP gateway_heap_alloc_bytes Current heap allocation in bytes.\n")
+		_, _ = fmt.Fprintf(w, "# TYPE gateway_heap_alloc_bytes gauge\n")
+		_, _ = fmt.Fprintf(w, "gateway_heap_alloc_bytes %d\n", mem.HeapAlloc)
+
+		if v := expvar.Get("webhooks_received"); v != nil {
+			_, _ = fmt.Fprintf(w, "# HELP gateway_webhooks_received_total Total webhooks received.\n")
+			_, _ = fmt.Fprintf(w, "# TYPE gateway_webhooks_received_total counter\n")
+			_, _ = fmt.Fprintf(w, "gateway_webhooks_received_total %s\n", v.String())
+		}
 	})
 
 	srv := &http.Server{
