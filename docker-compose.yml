@@ -5,7 +5,7 @@ services:
       - "4566:4566"
     environment:
       - SERVICES=sqs,dynamodb
-      - DEFAULT_REGION=eu-central-1
+      - DEFAULT_REGION=eu-north-1
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://localhost:4566/_localstack/health"]
       interval: 5s

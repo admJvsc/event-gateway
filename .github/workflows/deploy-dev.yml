@@ -1,19 +1,23 @@
 name: deploy-dev
 
 on:
-  workflow_dispatch: null
+  push:
+    branches: [main]
+    paths: ["cmd/**", "internal/**", "go.*", "deploy/**", "infra/terraform/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
   id-token: write
 
 env:
-  AWS_REGION: eu-central-1
+  AWS_REGION: eu-north-1
   ECR_REPOSITORY: event-gateway-dev-gateway
   TF_WORKING_DIR: infra/terraform/envs/dev
 
 jobs:
   build-and-push:
+    if: vars.AWS_OIDC_ROLE_ARN != ''
     runs-on: ubuntu-latest
     permissions:
       id-token: write
