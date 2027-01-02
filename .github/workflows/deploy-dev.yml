@@ -16,7 +16,10 @@ env:
   TF_WORKING_DIR: infra/terraform/envs/dev
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci-go.yml
   ecr:
+    needs: test
     if: vars.AWS_OIDC_ROLE_ARN != ''
     runs-on: ubuntu-latest
     environment: dev
